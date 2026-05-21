@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ハノイの塔 - パズルゲーム</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .info-panel {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+
+        .info-panel h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .info-panel p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        select, button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        select {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+
+        select:hover {
+            border-color: #667eea;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .stats {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            background: #f9f9f9;
+            padding: 15px 25px;
+            border-radius: 10px;
+            border: 2px solid #eee;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .game-area {
+            display: flex;
+            justify-content: center;
+            gap: 260px;
+            margin-bottom: 30px;
+            padding: 60px 20px 80px 20px;
+            background: linear-gradient(to bottom, transparent 0%, rgba(139, 115, 85, 0.15) 85%, rgba(100, 80, 60, 0.3) 100%);
+            border-radius: 10px;
+            position: relative;
+            flex-wrap: wrap;
+        }
+
+        .game-area::after {
+            content: '';
+            position: absolute;
+            bottom: 20px;
+            left: 10%;
+            right: 10%;
+            height: 6px;
+            background: linear-gradient(to right, #4a3728 0%, #6b5344 50%, #4a3728 100%);
+            border-radius: 3px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .rod-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .rod-label {
+            font-weight: bold;
+            color: #333;
+            font-size: 1.2em;
+            order: -1;
+        }
+
+        .rod {
+            width: 80px;
+            height: 280px;
+            background: linear-gradient(90deg, #3d2817 0%, #5a3a22 15%, #8b6f47 50%, #5a3a22 85%, #3d2817 100%);
+            box-shadow: inset -2px 0 4px rgba(0, 0, 0, 0.3), inset 2px 0 4px rgba(255, 255, 255, 0.1), 0 8px 20px rgba(0, 0, 0, 0.3);
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 0;
+            border: 1px solid #2a1810;
+            min-height: 280px;
+            border-radius: 2px;
+            transition: background-color 0.2s;
+        }
+
+        .rod.drop-target {
+            background: linear-gradient(90deg, #5a4a35 0%, #8b7a60 15%, #c4a876 50%, #8b7a60 85%, #5a4a35 100%);
+            box-shadow: inset -2px 0 4px rgba(0, 0, 0, 0.3), inset 2px 0 4px rgba(255, 255, 255, 0.2), 0 12px 30px rgba(102, 126, 234, 0.5);
+        }
+
+        .rod::before {
+            content: '';
+            position: absolute;
+            bottom: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 35px;
+            background: linear-gradient(135deg, #8b6f47 0%, #6b5344 50%, #4a3728 100%);
+            border-radius: 0 0 70px 70px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.1);
+            z-index: -1;
+        }
+
+        .discs-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            width: 100%;
+            height: 100%;
+            justify-content: flex-end;
+            padding: 0 8px 0 8px;
+        }
+
+        .disc {
+            padding: 10px 0;
+            border-radius: 6px;
+            cursor: grab;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            transition: transform 0.1s, box-shadow 0.1s;
+            user-select: none;
+        }
+
+        .disc:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
+        }
+
+        .disc:active {
+            cursor: grabbing;
+        }
+
+        .disc-1 { 
+            width: 110px;
+            background: linear-gradient(135deg, #667eea 0%, #5568d3 100%);
+            box-shadow: 0 2px 5px rgba(102, 126, 234, 0.4);
+        }
+
+        .disc-2 { 
+            width: 140px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 2px 5px rgba(245, 87, 108, 0.4);
+        }
+
+        .disc-3 { 
+            width: 175px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            box-shadow: 0 2px 5px rgba(79, 172, 254, 0.4);
+        }
+
+        .disc-4 { 
+            width: 215px;
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            box-shadow: 0 2px 5px rgba(67, 233, 123, 0.4);
+        }
+
+        .disc-5 { 
+            width: 255px;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            box-shadow: 0 2px 5px rgba(250, 112, 154, 0.4);
+        }
+
+        .disc.dragging {
+            opacity: 1;
+            z-index: 1000;
+            transform: translateY(-50px) scale(1.08);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .modal p {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .modal button {
+            padding: 12px 30px;
+            font-size: 1.1em;
+        }
+
+        .explanation {
+            background: #fffacd;
+            border-left: 4px solid #ffd700;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+            color: #555;
+        }
+
+        .explanation h4 {
+            color: #d4af37;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .game-area {
+                gap: 60px;
+                padding: 40px 10px 70px 10px;
+            }
+
+            .rod {
+                width: 60px;
+                height: 220px;
+                min-height: 220px;
+            }
+
+            .rod::before {
+                width: 100px;
+                height: 25px;
+            }
+
+            .stats {
+                gap: 15px;
+            }
+
+            .disc-1 { width: 80px; }
+            .disc-2 { width: 105px; }
+            .disc-3 { width: 135px; }
+            .disc-4 { width: 165px; }
+            .disc-5 { width: 195px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗼 ハノイの塔</h1>
+        <p class="subtitle">古い パズル ゲームに ちょうせん しよう！</p>
+
+        <div class="info-panel">
+            <h3>📖 ゲーム説明</h3>
+            <p>左の塔にある全ての円盤を、右の塔に移しましょう！</p>
+            <p>✓ ルール１：大きい円盤は小さい円盤の下にしか置けません</p>
+            <p>✓ ルール２：一度に1つの円盤だけ移動できます</p>
+            <p>✓ コツ：円盤をつかむと上に浮きます。塔をハイライトしている場所に離してください</p>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="difficulty">難易度：</label>
+                <select id="difficulty">
+                    <option value="3">かんたん（3個）</option>
+                    <option value="4">ふつう（4個）</option>
+                    <option value="5">むずかしい（5個）</option>
+                </select>
+            </div>
+            <button onclick="startGame()">新しく始める</button>
+            <button onclick="showHelp()">ヒント</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-label">移動した回数</div>
+                <div class="stat-value" id="moveCount">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">最小移動回数</div>
+                <div class="stat-value" id="minMoves">-</div>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <div class="rod-container">
+                <div class="rod-label">左の塔</div>
+                <div class="rod" id="rod-0">
+                    <div class="discs-area" id="discs-0"></div>
+                </div>
+            </div>
+            <div class="rod-container">
+                <div class="rod-label">中央の塔</div>
+                <div class="rod" id="rod-1">
+                    <div class="discs-area" id="discs-1"></div>
+                </div>
+            </div>
+            <div class="rod-container">
+                <div class="rod-label">右の塔</div>
+                <div class="rod" id="rod-2">
+                    <div class="discs-area" id="discs-2"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="explanation">
+            <h4>💡 豆知識</h4>
+            <p>ハノイの塔は、インドの古い物語から生まれたパズルです。昔の僧侶たちが、このゲームで頭を使って遊んでいたそうです！</p>
+        </div>
+    </div>
+
+    <div id="clearModal" class="modal">
+        <div class="modal-content">
+            <h2>🎉 クリア！</h2>
+            <p id="clearMessage"></p>
+            <div class="modal-buttons">
+                <button onclick="startGame()">もう一度遊ぶ</button>
+                <button onclick="closeClearModal()">ゲーム画面に戻る</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="helpModal" class="modal">
+        <div class="modal-content">
+            <h2>💭 ヒント</h2>
+            <p id="helpMessage"></p>
+            <div class="modal-buttons">
+                <button onclick="closeHelpModal()">わかりました</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let rods = [[], [], []];
+        let selectedDisc = null;
+        let selectedRodIndex = null;
+        let draggedElement = null;
+        let moveCount = 0;
+        let difficulty = 3;
+
+        function startGame() {
+            difficulty = parseInt(document.getElementById('difficulty').value);
+            rods = [[], [], []];
+            moveCount = 0;
+            
+            // 初期状態：左の棒に全ての円盤を配置（大きい順）
+            for (let i = difficulty; i >= 1; i--) {
+                rods[0].push(i);
+            }
+            
+            // 最小移動回数を計算
+            const minMoves = Math.pow(2, difficulty) - 1;
+            document.getElementById('minMoves').textContent = minMoves;
+            
+            updateDisplay();
+            document.getElementById('moveCount').textContent = '0';
+        }
+
+        function updateDisplay() {
+            for (let i = 0; i < 3; i++) {
+                const discsArea = document.getElementById(`discs-${i}`);
+                discsArea.innerHTML = '';
+                
+                // 配列の逆順で表示（一番上に小さい円盤がくる）
+                for (let j = rods[i].length - 1; j >= 0; j--) {
+                    const discSize = rods[i][j];
+                    const disc = document.createElement('div');
+                    disc.className = `disc disc-${discSize}`;
+                    disc.textContent = discSize;
+                    disc.style.cursor = 'grab';
+                    
+                    disc.addEventListener('mousedown', (e) => startDrag(e, i, j));
+                    discsArea.appendChild(disc);
+                }
+            }
+        }
+
+        function startDrag(e, rodIndex, discIndex) {
+            e.preventDefault();
+            
+            const discSize = rods[rodIndex][discIndex];
+            
+            // 最後の円盤（一番上）かチェック
+            if (discIndex !== rods[rodIndex].length - 1) {
+                alert('下にある大きい円盤から移してください！');
+                return;
+            }
+            
+            selectedDisc = discSize;
+            selectedRodIndex = rodIndex;
+            draggedElement = e.target;
+            draggedElement.classList.add('dragging');
+            
+            // 全ての棒にマウスムーブとマウスアップリスナーを追加
+            document.addEventListener('mousemove', handleMouseMove);
+            document.addEventListener('mouseup', handleMouseUp);
+        }
+
+        function handleMouseMove(e) {
+            if (!draggedElement) return;
+            
+            const rods_elements = document.querySelectorAll('[id^="rod-"]');
+            rods_elements.forEach(rod => {
+                const rect = rod.getBoundingClientRect();
+                if (e.clientX >= rect.left && e.clientX <= rect.right &&
+                    e.clientY >= rect.top && e.clientY <= rect.bottom) {
+                    rod.classList.add('drop-target');
+                } else {
+                    rod.classList.remove('drop-target');
+                }
+            });
+        }
+
+        function handleMouseUp(e) {
+            if (!draggedElement) return;
+            
+            draggedElement.classList.remove('dragging');
+            
+            // すべての塔をリセット
+            const rods_elements = document.querySelectorAll('[id^="rod-"]');
+            rods_elements.forEach(rod => {
+                rod.classList.remove('drop-target');
+            });
+            
+            // ターゲット棒を判定
+            let targetRodIndex = null;
+            rods_elements.forEach((rod, index) => {
+                const rect = rod.getBoundingClientRect();
+                if (e.clientX >= rect.left && e.clientX <= rect.right &&
+                    e.clientY >= rect.top && e.clientY <= rect.bottom) {
+                    targetRodIndex = index;
+                }
+            });
+            
+            if (targetRodIndex !== null && targetRodIndex !== selectedRodIndex) {
+                moveDisc(selectedRodIndex, targetRodIndex);
+            }
+            
+            document.removeEventListener('mousemove', handleMouseMove);
+            document.removeEventListener('mouseup', handleMouseUp);
+            
+            draggedElement = null;
+            selectedDisc = null;
+            selectedRodIndex = null;
+        }
+
+        function moveDisc(fromRodIndex, toRodIndex) {
+            // 移動先に同じサイズ以上の円盤がないかチェック
+            if (rods[toRodIndex].length > 0) {
+                const topDisc = rods[toRodIndex][rods[toRodIndex].length - 1];
+                if (topDisc < selectedDisc) {
+                    alert('大きい円盤は小さい円盤の上に置けません！');
+                    return;
+                }
+            }
+            
+            // 円盤を移動
+            rods[fromRodIndex].pop();
+            rods[toRodIndex].push(selectedDisc);
+            moveCount++;
+            
+            document.getElementById('moveCount').textContent = moveCount;
+            updateDisplay();
+            
+            // クリア判定
+            if (rods[2].length === difficulty) {
+                const minMoves = Math.pow(2, difficulty) - 1;
+                let message = `<strong>${moveCount}回</strong>で クリア しました！`;
+                if (moveCount === minMoves) {
+                    message += '<br>🏆 完璧です！最少回数でクリアしました！';
+                } else {
+                    message += `<br>最少回数は${minMoves}回です。`;
+                }
+                document.getElementById('clearMessage').innerHTML = message;
+                document.getElementById('clearModal').style.display = 'block';
+            }
+        }
+
+        function showHelp() {
+            let hint = '';
+            switch(difficulty) {
+                case 3:
+                    hint = '💡 3個の円盤では、最小<strong>7回</strong>で完成します。<br>まず、一番小さい円盤を棒Cに移してから、中くらいの円盤を棒Bに移す作戦を試してみてください！';
+                    break;
+                case 4:
+                    hint = '💡 4個の円盤では、最小<strong>15回</strong>で完成します。<br>小さい円盤3つをまず棒Bに集めて、その後大きい円盤を棒Cに移す方法がおすすめです。';
+                    break;
+                case 5:
+                    hint = '💡 5個の円盤では、最小<strong>31回</strong>で完成します。<br>とても難しいですが、根気よくチャレンジしてみてください！';
+                    break;
+            }
+            document.getElementById('helpMessage').innerHTML = hint;
+            document.getElementById('helpModal').style.display = 'block';
+        }
+
+        function closeClearModal() {
+            document.getElementById('clearModal').style.display = 'none';
+        }
+
+        function closeHelpModal() {
+            document.getElementById('helpModal').style.display = 'none';
+        }
+
+        // ゲーム開始
+        startGame();
+    </script>
+</body>
+</html>
