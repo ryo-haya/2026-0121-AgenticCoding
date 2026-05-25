@@ -1,0 +1,76 @@
+/* ハノイの塔 - スタイルシート */
+
+.app-header {
+  text-align: center;
+  margin-bottom: 2rem;
+  color: #333;
+}
+
+.app-header h1 {
+  font-size: 2.5rem;
+  margin: 0 0 0.5rem 0;
+  color: #FF6B6B;
+  animation: bounce 2s infinite;
+}
+
+.app-header p {
+  font-size: 1.25rem;
+  color: #666;
+  margin: 0;
+}
+
+/* バウンスアニメーション */
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* ゲームボード */
+.game-board {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+/* 円盤 */
+.disk {
+  transition: all 0.2s ease;
+}
+
+.disk:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* レスポンシブ対応 */
+@media (max-width: 768px) {
+  .app-header h1 {
+    font-size: 2rem;
+  }
+
+  .app-header p {
+    font-size: 1rem;
+  }
+
+  .game-board {
+    padding: 1rem;
+  }
+
+  .peg {
+    width: 120px;
+    height: 250px;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .game-board {
+    padding: 0.75rem;
+    gap: 1rem;
+  }
+}

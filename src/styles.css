@@ -1,0 +1,156 @@
+:root {
+  color-scheme: light;
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color: #f7f3eb;
+  background:
+    radial-gradient(circle at top, rgba(255, 210, 132, 0.24), transparent 30%),
+    linear-gradient(160deg, #1d3557 0%, #132238 45%, #0b1220 100%);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.app-shell {
+  display: grid;
+  gap: 1.5rem;
+  min-height: 100vh;
+  padding: 2rem;
+  align-content: center;
+  width: min(1100px, 100%);
+  margin: 0 auto;
+}
+
+.hero-card,
+.tooling-card {
+  backdrop-filter: blur(18px);
+  background: rgba(8, 15, 27, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+}
+
+.hero-card {
+  padding: 2.5rem;
+}
+
+.tooling-card {
+  padding: 1.75rem 2rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #ffca7a;
+  font-size: 0.8rem;
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 6vw, 4.8rem);
+  line-height: 0.95;
+  margin-bottom: 1rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.lead {
+  max-width: 38rem;
+  font-size: 1.05rem;
+  color: rgba(247, 243, 235, 0.82);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1.75rem;
+}
+
+.primary-button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.9rem 1.35rem;
+  background: linear-gradient(135deg, #ffca7a 0%, #ff9f45 100%);
+  color: #111827;
+  cursor: pointer;
+  font-weight: 700;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+  box-shadow: 0 14px 30px rgba(255, 159, 69, 0.28);
+}
+
+.primary-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 18px 36px rgba(255, 159, 69, 0.34);
+}
+
+.primary-button:focus-visible {
+  outline: 3px solid rgba(255, 202, 122, 0.4);
+  outline-offset: 3px;
+}
+
+.hint {
+  color: rgba(247, 243, 235, 0.68);
+}
+
+.tooling-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.9rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tooling-list li {
+  padding: 1rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 1rem;
+  }
+
+  .hero-card,
+  .tooling-card {
+    padding: 1.5rem;
+  }
+}
